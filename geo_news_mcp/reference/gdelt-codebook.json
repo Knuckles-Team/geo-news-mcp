@@ -1,0 +1,68 @@
+{
+  "source": "GDELT Project",
+  "attribution": "GDELT Project",
+  "terms": "GDELT Terms of Use (https://www.gdeltproject.org/about.html#termsofuse): unrestricted academic, commercial and governmental use, with citation and a link to the GDELT Project.",
+  "ethics": "GDELT's actor fields are machine-coded and often wrong. This surface serves actor CODES only (columns 5 and 15) and never reads the actor NAME columns (6 and 16), so no record names a natural person as its subject.",
+  "quad_class": {
+    "1": "Verbal cooperation",
+    "2": "Material cooperation",
+    "3": "Verbal conflict",
+    "4": "Material conflict"
+  },
+  "cameo_root_codes": [
+    {"code": "01", "name": "Make public statement"},
+    {"code": "02", "name": "Appeal"},
+    {"code": "03", "name": "Express intent to cooperate"},
+    {"code": "04", "name": "Consult"},
+    {"code": "05", "name": "Engage in diplomatic cooperation"},
+    {"code": "06", "name": "Engage in material cooperation"},
+    {"code": "07", "name": "Provide aid"},
+    {"code": "08", "name": "Yield"},
+    {"code": "09", "name": "Investigate"},
+    {"code": "10", "name": "Demand"},
+    {"code": "11", "name": "Disapprove"},
+    {"code": "12", "name": "Reject"},
+    {"code": "13", "name": "Threaten"},
+    {"code": "14", "name": "Protest"},
+    {"code": "15", "name": "Exhibit military posture"},
+    {"code": "16", "name": "Reduce relations"},
+    {"code": "17", "name": "Coerce"},
+    {"code": "18", "name": "Assault"},
+    {"code": "19", "name": "Fight"},
+    {"code": "20", "name": "Engage in unconventional mass violence"}
+  ],
+  "violence_roots": ["18", "19", "20"],
+  "place_types": {
+    "1": {"name": "Country", "precision": "country"},
+    "2": {"name": "US state", "precision": "region"},
+    "3": {"name": "US city", "precision": "city"},
+    "4": {"name": "World city", "precision": "city"},
+    "5": {"name": "World region", "precision": "region"}
+  },
+  "goldstein_scale": {
+    "range": [-10, 10],
+    "note": "GDELT's own measure of how much an event helps or harms world cooperation; negative for conflict events. Read from the export, never computed here."
+  },
+  "read_columns": {
+    "events_2_0": {
+      "0": "GlobalEventID",
+      "5": "Actor1Code",
+      "15": "Actor2Code",
+      "26": "EventCode",
+      "28": "EventRootCode",
+      "29": "QuadClass",
+      "30": "GoldsteinScale",
+      "31": "NumMentions",
+      "51": "ActionGeo_Type",
+      "52": "ActionGeo_FullName",
+      "56": "ActionGeo_Lat",
+      "57": "ActionGeo_Long",
+      "59": "DATEADDED",
+      "60": "SOURCEURL"
+    },
+    "gkg_2_1": {
+      "4": "DocumentIdentifier (the article's address)",
+      "26": "the page-title tags (PAGE_TITLE)"
+    }
+  }
+}

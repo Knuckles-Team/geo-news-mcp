@@ -1,0 +1,9 @@
+# arbora fleet onboarding entry for one connector.
+{
+  "connector": "geo-news-mcp",
+  "server": "geo-news-mcp",
+  "transport": "streamable-http",
+  "url": "http://geo-news-mcp.apps.svc/mcp",
+  "namespaces": "lazy",
+  "coverage_gate": "ARBORA-FLEET-R060"
+}

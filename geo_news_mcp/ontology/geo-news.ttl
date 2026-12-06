@@ -1,0 +1,35 @@
+@prefix : <https://knuckles-team.github.io/ontology/connector/geo-news#> .
+@prefix core: <https://knuckles-team.github.io/ontology/core#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# geo-news-mcp ontology — this connector's OWN admin/lifecycle record.
+# It does NOT redeclare the domain classes: GDELT coded events have no class
+# in the medulla geospatial-v1 vocabulary (its twenty classes are aircraft,
+# vessels, earthquakes and the rest — none of them a coded news event), so
+# this connector declares no ingest stream and rolls nothing up through a
+# hint (CONN-GEO-NEWS-MCP-R002). See CONN-GEO-NEWS-MCP-R003 and the binding
+# contracts: medulla
+# specs/geospatial-world-model/contracts/connector-geospatial-mapping.md
+# and scion-sdk specs/scion-source-ingest/contracts/geospatial-live-feed.md.
+#
+# Ethics boundary (hard, mirrors the source project's line): GDELT's actor
+# coding is NEVER expanded to natural persons — this connector serves actor
+# CODES only and never reads the actor NAME columns (6 and 16), so no record
+# names a natural person as its subject (CONN-GEO-NEWS-MCP-R004).
+
+:GeoNewsSyncRun a owl:Class ;
+    rdfs:subClassOf core:Event ;
+    rdfs:label "Geo News Sync Run" ;
+    rdfs:comment "One bounded sweep of the GDELT coded-events surface: a durable record of the ask and its checkpoint, not the ingested data itself." .
+
+:syncsStream a owl:ObjectProperty ;
+    rdfs:label "syncs stream" ;
+    rdfs:comment "Links a GeoNewsSyncRun to the surface it swept (the GDELT events and GKG export reads)." ;
+    rdfs:domain :GeoNewsSyncRun ;
+    rdfs:range xsd:string .
+
+<https://knuckles-team.github.io/ontology/connector/geo-news> a owl:Ontology ;
+    rdfs:label "Geo News Connector Ontology" ;
+    rdfs:comment "geo-news-mcp's own sync-lifecycle bookkeeping. The GDELT coded events this connector serves have no class in the geospatial vocabulary; this ontology models only this connector's own admin state, never a second copy of a domain class." .

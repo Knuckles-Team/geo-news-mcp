@@ -1,0 +1,11 @@
+# Add under subdirectories.arbora (connectors) and selectors in all three copies.
+repository:
+  url: https://github.com/Knuckles-Team/geo-news-mcp.git
+  description: MCP connector for Geo News.
+selectors:
+  agent-connectors:
+    include:
+    - arbora/connectors/geo-news-mcp
+  service-codebases:
+    include:
+    - services/geo-news-mcp
