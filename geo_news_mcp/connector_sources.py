@@ -6,7 +6,7 @@ accepts only the twenty geospatial-v1 classes, and GDELT coded events have no
 class there: a coded news event is not an aircraft, a vessel, an earthquake or
 any of the other twenty — the vocabulary owns no class for it — so the
 connector declares no stream rather than forcing one (CONN-GEO-NEWS-MCP-R002).
-The rollup seam is named, not forced, and the connector never re-declares a
+The rollup seam is named, not forced, and the connector never redeclares a
 domain class (CONN-GEO-NEWS-MCP-R003). The served reads carry their licence
 terms (the GDELT Terms of Use, with citation and a link to the GDELT Project)
 and provenance on the evidence spine per the mapping contract's rule 5.

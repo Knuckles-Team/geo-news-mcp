@@ -41,7 +41,7 @@ scale; the weighing is the engine's (MEDULLA-GEOSPATIAL-R003).
   (the geospatial resolver has no class for coded events, R002).
 - The honest gap stays open: `SOURCES` is empty. The resolver
   (SCION-SOURCE-INGEST-R018) accepts only the geospatial-v1 classes; coded
-  events have none, and the connector neither re-declares nor re-points a
+  events have none, and the connector neither redeclares nor re-points a
   domain class (R002/R003).
 - Actor CODES only, never names: the actor NAME columns (6 and 16) are never
   read, so no record can name a natural person (R004, hard). A report is the

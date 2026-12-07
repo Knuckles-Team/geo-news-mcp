@@ -25,7 +25,7 @@ actor CODES only and never reads the actor NAME columns, so no record names a
 natural person as its subject. A report is the story, never who did what.
 
 Coded events have no class in the medulla geospatial-v1 vocabulary, so the
-connector declares no ingest stream, never re-declares a domain class, and
+connector declares no ingest stream, never redeclares a domain class, and
 leaves bounded sweeps, durable receipts and the retention window to the SDK
 and the engine. Licences ride the evidence spine: the GDELT Terms of Use —
 unrestricted use with citation and a link to the GDELT Project; linked

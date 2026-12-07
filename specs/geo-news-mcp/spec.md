@@ -34,7 +34,7 @@ its own.
 - Binds the medulla contract `specs/geospatial-world-model/contracts/connector-geospatial-mapping.md`
   (MEDULLA-GEOSPATIAL-R001 vocabulary, MEDULLA-GEOSPATIAL-R003 engine-side
   domain maths): the connector maps onto no geospatial-v1 class, never
-  re-declares a domain class, and weighs no severity.
+  redeclares a domain class, and weighs no severity.
 - Binds the scion-sdk contract `specs/scion-source-ingest/contracts/geospatial-live-feed.md`
   (SCION-SOURCE-INGEST-R018): the resolver accepts only the geospatial-v1
   classes, so a domain without one declares no stream rather than forcing
