@@ -164,10 +164,16 @@ def test_only_the_physical_violence_coding_is_kept() -> None:
         zip_bytes(
             "\n".join(
                 [
-                    event_row(event_id="1", quad="3", code="190", url=STORY_ONE),  # verbal conflict
-                    event_row(event_id="2", code="170", url=STORY_TWO),  # coercion, not violence
+                    event_row(
+                        event_id="1", quad="3", code="190", url=STORY_ONE
+                    ),  # verbal conflict
+                    event_row(
+                        event_id="2", code="170", url=STORY_TWO
+                    ),  # coercion, not violence
                     event_row(event_id="3", code="180", url=STORY_ONE),  # assault: kept
-                    event_row(event_id="4", code="200", url=STORY_TWO),  # mass violence: kept
+                    event_row(
+                        event_id="4", code="200", url=STORY_TWO
+                    ),  # mass violence: kept
                 ]
             )
         )
@@ -193,9 +199,15 @@ def test_a_row_without_a_place_or_a_link_is_skipped() -> None:
             "\n".join(
                 [
                     event_row(event_id="1", lat="", url=STORY_ONE),  # no coordinates
-                    event_row(event_id="2", lat="0", lon="0", url=STORY_ONE),  # the null island
-                    event_row(event_id="3", geo_type="9", url=STORY_ONE),  # an unknown place type
-                    event_row(event_id="4", added="20261105", url=STORY_ONE),  # no parseable time
+                    event_row(
+                        event_id="2", lat="0", lon="0", url=STORY_ONE
+                    ),  # the null island
+                    event_row(
+                        event_id="3", geo_type="9", url=STORY_ONE
+                    ),  # an unknown place type
+                    event_row(
+                        event_id="4", added="20261105", url=STORY_ONE
+                    ),  # no parseable time
                     "too\tfew\tcolumns",  # a short row
                     event_row(
                         event_id="5",
@@ -210,15 +222,28 @@ def test_a_row_without_a_place_or_a_link_is_skipped() -> None:
 
     assert len(out["stories"]) == 1
     kept = out["stories"][0]
-    assert kept["article_url"] == "https://example.com/an-http-address-upgraded-to-https"
+    assert (
+        kept["article_url"] == "https://example.com/an-http-address-upgraded-to-https"
+    )
 
 
 # spec: CONN-GEO-NEWS-MCP-R001
 @pytest.mark.spec("CONN-GEO-NEWS-MCP-R001")
-@pytest.mark.parametrize("hours", [0, -1, 73, True, "24", 24.5, None])
-def test_the_window_guard_refuses(hours: Any) -> None:
+@pytest.mark.parametrize(
+    ("hours", "error"),
+    [
+        (0, ValueError),
+        (-1, ValueError),
+        (73, ValueError),
+        (True, TypeError),
+        ("24", TypeError),
+        (24.5, TypeError),
+        (None, TypeError),
+    ],
+)
+def test_the_window_guard_refuses(hours: Any, error: type[Exception]) -> None:
     http = MagicMock()
-    with pytest.raises(ValueError):
+    with pytest.raises(error):
         Api(http).get_coded_events(hours)  # type: ignore[arg-type]
     http.get.assert_not_called()
 
@@ -249,7 +274,9 @@ def test_an_unpublished_quarter_hour_is_skipped() -> None:
 @pytest.mark.spec("CONN-GEO-NEWS-MCP-R001")
 def test_an_export_over_the_limit_or_unreadable_refuses() -> None:
     http = MagicMock()
-    http.get.return_value = _download(b"Z" * (8 * 1024 * 1024 + 1))  # one byte over the cap
+    http.get.return_value = _download(
+        b"Z" * (8 * 1024 * 1024 + 1)
+    )  # one byte over the cap
     with pytest.raises(ValueError, match="acquisition limit"):
         Api(http).get_coded_events(hours=1)
 
@@ -272,7 +299,9 @@ def test_page_titles_reads_the_gkg_of_one_quarter_hour() -> None:
         zip_bytes(
             "\n".join(
                 [
-                    gkg_row(STORY_ONE, "Three children die in Peshawar cylinder explosion"),
+                    gkg_row(
+                        STORY_ONE, "Three children die in Peshawar cylinder explosion"
+                    ),
                     gkg_row("not-a-url", "A row whose address is not a link"),
                     gkg_row(STORY_TWO, "   "),  # an empty title is skipped
                 ]
@@ -284,7 +313,9 @@ def test_page_titles_reads_the_gkg_of_one_quarter_hour() -> None:
     out = Api(http).get_page_titles("20261105114500")
 
     assert http.get.call_args.args[0] == "/gdeltv2/20261105114500.gkg.csv.zip"
-    assert out["titles"] == {STORY_ONE: "Three children die in Peshawar cylinder explosion"}
+    assert out["titles"] == {
+        STORY_ONE: "Three children die in Peshawar cylinder explosion"
+    }
     assert out["stamp"] == "20261105114500"
     assert out["source"]["name"] == "GDELT Project"
 
@@ -298,7 +329,14 @@ def test_page_titles_reads_the_gkg_of_one_quarter_hour() -> None:
 @pytest.mark.spec("CONN-GEO-NEWS-MCP-R001")
 @pytest.mark.parametrize(
     "stamp",
-    ["", "202611051145", "202611051145001", "20261105114599", "2026110511450x", " 20261105114500"],
+    [
+        "",
+        "202611051145",
+        "202611051145001",
+        "20261105114599",
+        "2026110511450x",
+        " 20261105114500",
+    ],
 )
 def test_the_stamp_guard_refuses(stamp: str) -> None:
     http = MagicMock()
@@ -322,7 +360,20 @@ def test_the_codebook_document_carries_the_cameo_roots() -> None:
     assert len(document["quad_class"]) == 4
     assert len(document["place_types"]) == 5
     assert set(document["read_columns"]["events_2_0"]) == {
-        "0", "5", "15", "26", "28", "29", "30", "31", "51", "52", "56", "57", "59", "60"
+        "0",
+        "5",
+        "15",
+        "26",
+        "28",
+        "29",
+        "30",
+        "31",
+        "51",
+        "52",
+        "56",
+        "57",
+        "59",
+        "60",
     }
     assert "6" not in document["read_columns"]["events_2_0"]  # the actor NAME column
     assert "16" not in document["read_columns"]["events_2_0"]  # the actor NAME column
@@ -360,7 +411,7 @@ def test_the_ontology_declares_only_sync_bookkeeping() -> None:
         ":Event a",
         ":Person a",
     ):
-        assert domain_class not in body, f"the connector re-declares {domain_class}"
+        assert domain_class not in body, f"the connector redeclares {domain_class}"
 
 
 # spec: CONN-GEO-NEWS-MCP-R004
@@ -390,6 +441,10 @@ def test_the_connector_never_tracks_a_person() -> None:
     assert ":Person" not in body
     for prompt in sorted((PKG / "prompts").glob("*.json")):
         document = json.loads(prompt.read_text(encoding="utf-8"))
-        assert any("never" in rule.lower() for rule in document["agent"]["guardrails"]["never"])
-    skill = (PKG / "skills" / "geo-news-operations" / "SKILL.md").read_text(encoding="utf-8")
+        assert any(
+            "never" in rule.lower() for rule in document["agent"]["guardrails"]["never"]
+        )
+    skill = (PKG / "skills" / "geo-news-operations" / "SKILL.md").read_text(
+        encoding="utf-8"
+    )
     assert "never" in skill.lower()

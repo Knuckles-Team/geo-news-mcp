@@ -17,7 +17,7 @@ never who did what.
 
 Coded events have no class in the medulla geospatial-v1 vocabulary, so the
 connector declares no ingest stream (CONN-GEO-NEWS-MCP-R002) and never
-re-declares a domain class (CONN-GEO-NEWS-MCP-R003). Categories and severity
+redeclares a domain class (CONN-GEO-NEWS-MCP-R003). Categories and severity
 are rules over GDELT's own fields and its Goldstein scale; nothing reads the
 articles themselves.
 """
@@ -29,7 +29,7 @@ import json
 import math
 import re
 import zipfile
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -215,7 +215,10 @@ def _parse_events(table: str) -> list[dict[str, Any]]:
         fields = line.split("\t")
         if len(fields) < EVENT_COLUMNS:
             continue
-        if fields[COL_QUAD_CLASS] != _VIOLENT_QUAD or fields[COL_ROOT_CODE] not in _VIOLENT_ROOTS:
+        if (
+            fields[COL_QUAD_CLASS] != _VIOLENT_QUAD
+            or fields[COL_ROOT_CODE] not in _VIOLENT_ROOTS
+        ):
             continue
         precision = _PRECISION.get(fields[COL_GEO_TYPE])
         if not precision or not fields[COL_LAT] or not fields[COL_LON]:
@@ -248,13 +251,19 @@ def _parse_events(table: str) -> list[dict[str, Any]]:
                 "event_id": fields[COL_ID],
                 "event_code": fields[COL_EVENT_CODE],
                 "root_code": fields[COL_ROOT_CODE],
-                "goldstein_scale": goldstein if goldstein is not None and math.isfinite(goldstein) else None,
+                "goldstein_scale": goldstein
+                if goldstein is not None and math.isfinite(goldstein)
+                else None,
                 "mentions": max(1, mentions),
                 "place": fields[COL_PLACE].strip() or None,
                 "lat": lat,
                 "lon": lon,
                 "precision": precision,
-                "actor_codes": [code.strip() for code in (fields[COL_ACTOR1_CODE], fields[COL_ACTOR2_CODE]) if code.strip()],
+                "actor_codes": [
+                    code.strip()
+                    for code in (fields[COL_ACTOR1_CODE], fields[COL_ACTOR2_CODE])
+                    if code.strip()
+                ],
                 "added_at": added,
                 "article_url": url,
             }
@@ -299,7 +308,7 @@ def _merge_stories(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
         groups.setdefault(_story_key(event["article_url"]), []).append(event)
     stories: list[dict[str, Any]] = []
     for group in groups.values():
-        lead = sorted(group, key=lambda event: (-event["mentions"], event["added_at"]))[0]
+        lead = min(group, key=lambda event: (-event["mentions"], event["added_at"]))
         first = min(group, key=lambda event: (event["added_at"], _event_number(event)))
         stories.append(
             {
@@ -368,21 +377,30 @@ class Api:
         `get_page_titles`, never from the articles themselves.
         """
         if isinstance(hours, bool) or not isinstance(hours, int):
-            raise ValueError(f"hours {hours!r} is not a whole number of hours")
+            raise TypeError(f"hours {hours!r} is not a whole number of hours")
         if not 1 <= hours <= _MAX_WINDOW_HOURS:
-            raise ValueError(f"hours {hours} is outside the admitted window of 1 to {_MAX_WINDOW_HOURS}")
-        stamps = _quarter_hours(hours, datetime.now(timezone.utc))
+            raise ValueError(
+                f"hours {hours} is outside the admitted window of 1 to {_MAX_WINDOW_HOURS}"
+            )
+        stamps = _quarter_hours(hours, datetime.now(UTC))
         events: list[dict[str, Any]] = []
         read: list[str] = []
         for stamp in stamps:
             table = self._fetch_export(
-                f"{EXPORTS_PATH}{stamp}{_EVENTS_EXPORT}", _MAX_ZIP_BYTES, _MAX_TABLE_BYTES
+                f"{EXPORTS_PATH}{stamp}{_EVENTS_EXPORT}",
+                _MAX_ZIP_BYTES,
+                _MAX_TABLE_BYTES,
             )
             if table is None:
                 continue
             read.append(stamp)
             events.extend(_parse_events(table.decode("utf-8", errors="replace")))
-        return {"hours": hours, "stamps": read, "stories": _merge_stories(events), "source": _SOURCE}
+        return {
+            "hours": hours,
+            "stamps": read,
+            "stories": _merge_stories(events),
+            "source": _SOURCE,
+        }
 
     def get_page_titles(self, stamp: str) -> dict[str, Any]:
         """GET /gdeltv2/<stamp>.gkg.csv.zip: read the page titles of one quarter hour.
@@ -397,7 +415,13 @@ class Api:
         if not _STAMP.fullmatch(stamp):
             raise ValueError(f"stamp {stamp!r} is not a GDELT quarter-hour stamp")
         table = self._fetch_export(
-            f"{EXPORTS_PATH}{stamp}{_GKG_EXPORT}", _MAX_GKG_ZIP_BYTES, _MAX_GKG_TABLE_BYTES
+            f"{EXPORTS_PATH}{stamp}{_GKG_EXPORT}",
+            _MAX_GKG_ZIP_BYTES,
+            _MAX_GKG_TABLE_BYTES,
         )
-        titles = _parse_titles(table.decode("utf-8", errors="replace")) if table is not None else {}
+        titles = (
+            _parse_titles(table.decode("utf-8", errors="replace"))
+            if table is not None
+            else {}
+        )
         return {"stamp": stamp, "titles": titles, "source": _SOURCE}
