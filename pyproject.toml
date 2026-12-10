@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=84.0.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "geo-news-mcp"
+version = "0.1.0"
+description = "Geopolitical news connector: GDELT coded events served as MCP tools with places, categories and severity — never a natural person as a subject."
+readme = "README.md"
+requires-python = ">=3.12, <3.15"
+dependencies = ["scion-sdk[mcp]>=0.15.1,<0.16"]
+
+[project.optional-dependencies]
+test = ["pytest>=9.1.1", "pytest-asyncio>=1.4.0", "pytest-timeout>=2.4.0"]
+
+[project.license]
+text = "MIT"
+
+# The SDK serves the declared connector: `geo-news-mcp` starts the server.
+[project.scripts]
+geo-news-mcp = "scion_sdk.cli:serve"
+
+# The one declared identity: the entry-point name is the fleet name.
+[project.entry-points."scion_sdk.connector"]
+geo-news-mcp = "geo_news_mcp:connector"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["geo_news_mcp*"]
+
+[tool.setuptools.package-data]
+geo_news_mcp = ["prompts/*.json", "skills/**/*", "ontology/**/*", "reference/*.json"]
