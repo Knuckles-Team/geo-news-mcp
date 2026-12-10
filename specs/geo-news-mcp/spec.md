@@ -57,3 +57,60 @@ are owned by medulla (MEDULLA-GEOSPATIAL); the source-ingest family convention
 is owned by scion-sdk (SCION-SOURCE-INGEST-R018). This spec owns this
 connector's behavior against those contracts, including the honest gap it
 leaves open.
+
+## User Scenarios & Testing
+
+### User Story 1 - Read violent news events for a window (Priority: P1)
+
+An analyst agent reads the geopolitical violence stories of the last hours. It uses the codebook and page titles to explain what happened and where.
+
+**Given** a window of 1 to 72 whole hours, **When** the agent calls `geo_news_get_coded_events`, **Then** the result holds one merged story per article family, with place, category and actor codes.
+
+**Given** a window outside 1 to 72 hours, **When** the agent calls the tool, **Then** the call raises a ValueError that the contract names `BAD_WINDOW`, and it sends no request.
+
+**Given** a stamp of twelve digits and `00`, **When** the agent calls `geo_news_get_page_titles`, **Then** the result holds the page titles by article address.
+
+**Given** a malformed stamp, **When** the agent calls the tool, **Then** the call raises a ValueError that the contract names `BAD_STAMP`, and it sends no request.
+
+**Given** an export over its size cap, **When** the tool reads it, **Then** the call raises a ValueError that the contract names `ACQUISITION_LIMIT`.
+
+### User Story 2 - Keep the vocabulary seams honest (Priority: P2)
+
+A graph owner checks that the connector forces no stream onto a class that does not exist. The owner wants the gap stated and the ontology free of domain classes.
+
+**Given** the source declaration, **When** the SDK loads it, **Then** it holds no ingest stream.
+
+**Given** the connector ontology, **When** the SDK serves it, **Then** it declares only the sync-run class and its stream property.
+
+### User Story 3 - Code actors, never people (Priority: P2)
+
+A privacy reviewer checks that the connector never expands GDELT actor coding to a natural person.
+
+**Given** an export whose name columns hold personal names, **When** the connector serves the stories, **Then** the result holds actor codes and no name.
+
+### Edge Cases
+
+- A quarter hour answered with 404 is not published yet: the read skips it, and the titles read returns none.
+- Any other non-200 answer raises a ValueError for the read.
+- A row without a known place type, finite coordinates off the null island, an article address or a parseable date is skipped.
+- An http article address is upgraded to https.
+- A window that is not an integer, or is a boolean, raises a type error before any request.
+
+## Requirements
+
+- **FR-001**: The connector serves one tool per GDELT operation and the codebook as a data resource. Rows: CONN-GEO-NEWS-MCP-R001.
+- **FR-002**: The connector declares no ingest stream. Rows: CONN-GEO-NEWS-MCP-R002.
+- **FR-003**: The connector ontology declares sync bookkeeping only. Rows: CONN-GEO-NEWS-MCP-R003.
+- **FR-004**: The connector serves actor codes and never actor names. Rows: CONN-GEO-NEWS-MCP-R004.
+
+## Success Criteria
+
+- **SC-001**: A valid window read returns merged stories, and an invalid window or stamp sends zero requests. Rows: CONN-GEO-NEWS-MCP-R001.
+- **SC-002**: The declared source set holds 0 streams and the ontology holds 1 class. Rows: CONN-GEO-NEWS-MCP-R002, CONN-GEO-NEWS-MCP-R003.
+- **SC-003**: Zero served stories carry an actor name, and zero declarations hold a person class. Rows: CONN-GEO-NEWS-MCP-R004.
+
+## Assumptions
+
+- GDELT publishes one events export and one GKG export per quarter hour, and needs no key.
+- The SDK serves one tool per `Api` method and owns the client. The SDK also serves a ValueError or TypeError as an invalid-params error without the contract code.
+- The engine weighs severity and owns retention; the connector applies GDELT's own fields only.
