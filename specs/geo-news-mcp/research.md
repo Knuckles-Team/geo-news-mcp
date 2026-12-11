@@ -67,7 +67,7 @@ Governing spec: [spec.md](spec.md). Plan: [plan.md](plan.md).
 - D-2: The code is the fact for the token, and the service note needs its own fix.
 - D-3: The caller sees a type error for a non-integer window, and the contract may add a code later.
 - D-4: The code is the fact, and the read raises a value error for any other non-200.
-- D-5: The connector keeps the contract codes as declared names and raises plain exceptions, because the SDK offers no code mapping.
+- D-5: The connector keeps the contract codes as declared names and raises plain exceptions, because the SDK offers no code mapping. (Partly superseded by CONN-GEO-NEWS-MCP-R005: SDK 0.16 ships `RefusalError`, so the three declared refusals now ride the typed-refusal exception and carry their codes; D-4 stands — the unnamed non-200 refusal stays a plain ValueError.)
 - D-6: The resolver claim rests on the connector source docstring and the cross-repo row, and the cross-repo index checks it later.
 
 ## SDK refusal mapping
