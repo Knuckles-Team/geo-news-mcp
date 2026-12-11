@@ -34,6 +34,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
+from scion_sdk.exceptions import RefusalError
+
 #: One GDELT quarter hour, in milliseconds.
 _STEP_MS = 15 * 60_000
 #: The longest window a single read covers: GEV reads a day; three days is the ceiling.
@@ -353,15 +355,22 @@ class Api:
             raise ValueError(f"the GDELT export answered {response.status_code}")
         content = response.content
         if len(content) > max_zip:
-            raise ValueError("the GDELT export exceeds the acquisition limit")
+            raise RefusalError(
+                "ACQUISITION_LIMIT", "the GDELT export exceeds the acquisition limit"
+            )
         try:
             with zipfile.ZipFile(io.BytesIO(content)) as archive:
                 names = archive.namelist()
                 table = archive.read(names[0]) if names else b""
         except (zipfile.BadZipFile, KeyError, IndexError, RuntimeError):
-            raise ValueError("the GDELT export is unreadable") from None
+            raise RefusalError(
+                "ACQUISITION_LIMIT", "the GDELT export is unreadable"
+            ) from None
         if len(table) > max_table:
-            raise ValueError("the GDELT export expands beyond the acquisition limit")
+            raise RefusalError(
+                "ACQUISITION_LIMIT",
+                "the GDELT export expands beyond the acquisition limit",
+            )
         return table
 
     def get_coded_events(self, hours: int = 24) -> dict[str, Any]:
@@ -379,8 +388,9 @@ class Api:
         if isinstance(hours, bool) or not isinstance(hours, int):
             raise TypeError(f"hours {hours!r} is not a whole number of hours")
         if not 1 <= hours <= _MAX_WINDOW_HOURS:
-            raise ValueError(
-                f"hours {hours} is outside the admitted window of 1 to {_MAX_WINDOW_HOURS}"
+            raise RefusalError(
+                "BAD_WINDOW",
+                f"hours {hours} is outside the admitted window of 1 to {_MAX_WINDOW_HOURS}",
             )
         stamps = _quarter_hours(hours, datetime.now(UTC))
         events: list[dict[str, Any]] = []
@@ -413,7 +423,9 @@ class Api:
         export. Read-only.
         """
         if not _STAMP.fullmatch(stamp):
-            raise ValueError(f"stamp {stamp!r} is not a GDELT quarter-hour stamp")
+            raise RefusalError(
+                "BAD_STAMP", f"stamp {stamp!r} is not a GDELT quarter-hour stamp"
+            )
         table = self._fetch_export(
             f"{EXPORTS_PATH}{stamp}{_GKG_EXPORT}",
             _MAX_GKG_ZIP_BYTES,

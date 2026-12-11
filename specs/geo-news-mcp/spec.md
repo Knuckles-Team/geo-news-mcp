@@ -66,13 +66,13 @@ An analyst agent reads the geopolitical violence stories of the last hours. It u
 
 **Given** a window of 1 to 72 whole hours, **When** the agent calls `geo_news_get_coded_events`, **Then** the result holds one merged story per article family, with place, category and actor codes.
 
-**Given** a window outside 1 to 72 hours, **When** the agent calls the tool, **Then** the call raises a ValueError that the contract names `BAD_WINDOW`, and it sends no request.
+**Given** a window outside 1 to 72 hours, **When** the agent calls the tool, **Then** the call raises the typed-refusal exception `RefusalError` that the contract names `BAD_WINDOW`, and it sends no request.
 
 **Given** a stamp of twelve digits and `00`, **When** the agent calls `geo_news_get_page_titles`, **Then** the result holds the page titles by article address.
 
-**Given** a malformed stamp, **When** the agent calls the tool, **Then** the call raises a ValueError that the contract names `BAD_STAMP`, and it sends no request.
+**Given** a malformed stamp, **When** the agent calls the tool, **Then** the call raises the typed-refusal exception `RefusalError` that the contract names `BAD_STAMP`, and it sends no request.
 
-**Given** an export over its size cap, **When** the tool reads it, **Then** the call raises a ValueError that the contract names `ACQUISITION_LIMIT`.
+**Given** an export over its size cap, **When** the tool reads it, **Then** the call raises the typed-refusal exception `RefusalError` that the contract names `ACQUISITION_LIMIT`.
 
 ### User Story 2 - Keep the vocabulary seams honest (Priority: P2)
 

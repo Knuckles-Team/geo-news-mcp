@@ -12,6 +12,7 @@ from unittest.mock import MagicMock
 
 import pytest
 from fastmcp import FastMCP
+from scion_sdk.exceptions import RefusalError
 
 from geo_news_mcp.api_client import Api, reference_document
 from geo_news_mcp.connector_contracts import LOCATIONS
@@ -230,21 +231,25 @@ def test_a_row_without_a_place_or_a_link_is_skipped() -> None:
 # spec: CONN-GEO-NEWS-MCP-R001
 @pytest.mark.spec("CONN-GEO-NEWS-MCP-R001")
 @pytest.mark.parametrize(
-    ("hours", "error"),
+    ("hours", "error", "reason"),
     [
-        (0, ValueError),
-        (-1, ValueError),
-        (73, ValueError),
-        (True, TypeError),
-        ("24", TypeError),
-        (24.5, TypeError),
-        (None, TypeError),
+        (0, RefusalError, "BAD_WINDOW"),
+        (-1, RefusalError, "BAD_WINDOW"),
+        (73, RefusalError, "BAD_WINDOW"),
+        (True, TypeError, None),
+        ("24", TypeError, None),
+        (24.5, TypeError, None),
+        (None, TypeError, None),
     ],
 )
-def test_the_window_guard_refuses(hours: Any, error: type[Exception]) -> None:
+def test_the_window_guard_refuses(
+    hours: Any, error: type[Exception], reason: str | None
+) -> None:
     http = MagicMock()
-    with pytest.raises(error):
+    with pytest.raises(error) as caught:
         Api(http).get_coded_events(hours)  # type: ignore[arg-type]
+    if reason is not None:
+        assert caught.value.reason == reason
     http.get.assert_not_called()
 
 
@@ -277,13 +282,15 @@ def test_an_export_over_the_limit_or_unreadable_refuses() -> None:
     http.get.return_value = _download(
         b"Z" * (8 * 1024 * 1024 + 1)
     )  # one byte over the cap
-    with pytest.raises(ValueError, match="acquisition limit"):
+    with pytest.raises(RefusalError) as caught:
         Api(http).get_coded_events(hours=1)
+    assert caught.value.reason == "ACQUISITION_LIMIT"
 
     http = MagicMock()
     http.get.return_value = _download(b"not a zip at all")
-    with pytest.raises(ValueError, match="unreadable"):
+    with pytest.raises(RefusalError) as caught:
         Api(http).get_coded_events(hours=1)
+    assert caught.value.reason == "ACQUISITION_LIMIT"
 
     http = MagicMock()
     http.get.return_value = _download(b"", status=500)
@@ -340,8 +347,9 @@ def test_page_titles_reads_the_gkg_of_one_quarter_hour() -> None:
 )
 def test_the_stamp_guard_refuses(stamp: str) -> None:
     http = MagicMock()
-    with pytest.raises(ValueError):
+    with pytest.raises(RefusalError) as caught:
         Api(http).get_page_titles(stamp)
+    assert caught.value.reason == "BAD_STAMP"
     http.get.assert_not_called()
 
 
