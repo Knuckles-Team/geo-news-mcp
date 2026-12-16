@@ -1,0 +1,37 @@
+{
+  "topic": "geo-news-mcp — geo news connector",
+  "voice": "af_heart",
+  "speed": 165,
+  "sentences": [
+    {
+      "beat": "hook",
+      "source": "README.md",
+      "text": "The SDK serves everything over MCP: tools, prompts, skills, ontology resources and the data-source declaration (connector://resources)."
+    },
+    {
+      "beat": "framing",
+      "source": "README.md",
+      "text": "geo-news-mcp serves its domain over MCP as an agent-connector-sdk connector."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "The SDK serves one tool per Api method of geo_news_mcp/api_client.py, named <prefix>_<method>."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "Every tool is read-only."
+    },
+    {
+      "beat": "honesty",
+      "source": "README.md",
+      "text": "A report is the story, never who did what."
+    },
+    {
+      "beat": "start",
+      "source": "README.md",
+      "text": "Transport, auth, TLS profile, retries and credential rotation are SDK components; see the scion-sdk documentation for the inherited SCION_ and MCP_ variables."
+    }
+  ]
+}
