@@ -83,3 +83,4 @@ Fact: the SDK invokes an `Api` method with no exception handler (`scion_sdk/mcp/
 - R-3: A non-200 answer other than 404 raises a ValueError that no declared code names. Closed by: decided D-4.
 - R-4: The rows said the SDK client sets the request timeout and retries, and no cited code shows either. Closed by: CONN-GEO-NEWS-MCP-R001.
 - R-5: The contract text names `scion_sdk.geospatial.resolve_ontology_class`, which the installed SDK 0.15.1 does not contain. Closed by: decided D-6.
+- The hosting rule and the digest reference implementation are owned in pipelines (PIPE-PAGES-R071): CONN-GEO-NEWS-MCP-R006 and CONN-GEO-NEWS-MCP-R007 consume them by reference; this connector commits the scene sources, the digest record and the README embed.
