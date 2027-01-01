@@ -6,6 +6,9 @@
 
 > MCP connector for the GDELT geopolitical news events feed.
 
+**Narrated overview:** [watch the video (about a minute)](https://github.com/Knuckles-Team/geo-news-mcp/releases/download/video-0.1.0/final.mp4) ·
+[poster frame](https://github.com/Knuckles-Team/geo-news-mcp/releases/download/video-0.1.0/poster.png)
+
 ## Overview
 
 The SDK serves everything over MCP: tools, prompts, skills, ontology resources and the data-source declaration (`connector://resources`).
